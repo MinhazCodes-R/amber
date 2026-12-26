@@ -99,7 +99,8 @@ pub fun replace_regex(source: Text, search: Text, replace_text: Text, extended: 
 /// ```
 pub fun split(text: Text, delimiter: Text): [Text] {
     let result = [Text]
-    // zsh uses -A for array, bash uses -a, ksh is VERY bad at splitting anything
+    // zsh and ksh use -A for array, bash uses -a, ksh is VERY bad at splitting anything.
+    // ksh93u+ also stops at a newline with `-d ''`, so it gets another delimiter
     trust {
         if {
             shellname() == "zsh": $ IFS="{delimiter}" read -rd '' -A {nameof(result)} < <(printf %s "\${nameof(text)}") $
@@ -107,8 +108,8 @@ pub fun split(text: Text, delimiter: Text): [Text] {
                 if delimiter == "\n":
                     $ while read -r -d \$'\\n'; do {nameof(result)}+=("\$REPLY"); done < <(echo "\${nameof(text)}") $
                 else:
-                    $ IFS="{delimiter}" read -rd '' -a {nameof(result)} < <(printf %s "\${nameof(text)}") $
-            } 
+                    $ IFS="{delimiter}" read -d \$'\\1' -r -A {nameof(result)} < <(printf %s "\${nameof(text)}") $
+            }
             shellname() == "bash": $ IFS="{delimiter}" read -rd '' -a {nameof(result)} < <(printf %s "\${nameof(text)}") $
         }
     }
