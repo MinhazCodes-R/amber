@@ -511,7 +511,11 @@ pub fun lpad(text: Text, pad: Text, length: Int): Text {
     if length <= len(text): return text
     const pad_len = length - len(text)
     let padding = ""
-    trust $ printf -v {nameof(padding)} "%{pad_len}s" "" $
+    // ksh93u+ has no `printf -v`
+    if shellname() == "ksh":
+        trust $ {nameof(padding)}=\$(printf "%{pad_len}s" "") $
+    else:
+        trust $ printf -v {nameof(padding)} "%{pad_len}s" "" $
     padding = replace(padding, " ", pad)
     return padding + text
 }
@@ -527,7 +531,11 @@ pub fun rpad(text: Text, pad: Text, length: Int): Text {
     if length <= len(text): return text
     const pad_len = length - len(text)
     let padding = ""
-    trust $ printf -v {nameof(padding)} "%{pad_len}s" "" $
+    // ksh93u+ has no `printf -v`
+    if shellname() == "ksh":
+        trust $ {nameof(padding)}=\$(printf "%{pad_len}s" "") $
+    else:
+        trust $ printf -v {nameof(padding)} "%{pad_len}s" "" $
     padding = replace(padding, " ", pad)
     return text + padding
 }
